@@ -1,0 +1,15 @@
+/* Internal content only. Existing theme colors and shared layout are retained. */
+main.content-page { width: min(calc(100% - (2 * var(--ivra-gutter))), 45rem); margin-inline: auto; padding-block: clamp(48px, 7vw, 96px); overflow-wrap: anywhere; }
+/* Override WordPress child centering and narrower construction-page measures. */
+main.content-page :is(h1, h2, h3, p, ul, ol, dl, section, div) { max-width: 100% !important; margin-inline: 0 !important; box-sizing: border-box; }
+main.content-page :is(section, div.wp-block-group, div.wp-block-post-content) { width: 100%; padding-inline: 0; }
+main.content-page h1 { max-width: 100%; }
+main.content-page h2 { max-width: 100%; margin-block: 2rem 1rem; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.2; color: var(--ivra-charcoal); }
+main.content-page p, main.content-page li, main.content-page dd { line-height: 1.75; color: var(--ivra-muted); }
+main.content-page p { margin-block: 0 1.25rem; }
+main.content-page ul { padding-inline-start: 1.5rem; margin-block: 0 1.5rem; }
+main.content-page li + li { margin-top: .5rem; }
+main.content-page section { padding-block: .5rem 1rem; border-bottom: 1px solid var(--ivra-border); }
+main.content-page dt { margin-top: 1.5rem; font-weight: 700; color: var(--ivra-charcoal); }
+main.content-page dd { margin: .5rem 0 1rem; }
+main.content-page .button { max-width: 100%; white-space: normal; text-align: center; }
