@@ -84,6 +84,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 <link rel='shortlink' href='/?p=48' />
 
 <style id="ivra-identity-css">:root{--ivra-pine:#14584f;--ivra-dark:#102826;}</style><link rel="stylesheet" href="/wp-content/themes/ivra-theme/dist/assets/content-pages-c2ab062198a8.css">
+<link rel="stylesheet" href="/assets/js/ivra-assistant-7bd4401d2aee.css">
 </head>
 
 <body class="wp-singular page-template page-template-page-en-construccion page wp-custom-logo wp-embed-responsive">
@@ -139,7 +140,8 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 <h1 class="wp-block-post-title">Contacto</h1>
 <p>Datos de ejemplo: no comparta documentos personales ni información sobre su caso.</p>
 <dl><dt>Teléfono</dt><dd><a href="tel:+525500000000">+52 55 0000 0000</a></dd><dt>Correo</dt><dd><a href="mailto:contacto@ivra.example">contacto@ivra.example</a></dd><dt>Dirección</dt><dd>Calle de Ejemplo 000, Ciudad de México</dd></dl>
-<p><a class="button" href="https://api.whatsapp.com/send?phone=520000000000&amp;text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20IVRA%20Abogados." target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></p>
+<p><a class="button" data-ivra-whatsapp href="/contacto/" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></p>
+<section class="ivra-contact" aria-labelledby="ivra-contact-title"><h2 id="ivra-contact-title">Cuéntenos su caso</h2><p>Seleccione el área, el tipo de asunto, el plazo y su preferencia de contacto.</p><a class="button" data-ivra-open href="/contacto/">Iniciar consulta</a><p>También puede comunicarse por <a data-ivra-email href="mailto:contacto@ivra.example">correo electrónico</a> o <a data-ivra-whatsapp href="/contacto/" target="_blank" rel="noopener">WhatsApp</a>.</p></section>
 </main>
 
 <footer class="wp-block-template-part">
@@ -168,7 +170,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 
 
-			<a href="https://api.whatsapp.com/send?phone=520000000000&amp;text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20IVRA%20Abogados." target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp (abre en una pestaña nueva)">WhatsApp</a>
+			<a data-ivra-whatsapp href="/contacto/" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp (abre en una pestaña nueva)">WhatsApp</a>
 		</nav>
 	</div>
 
@@ -188,5 +190,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <script src="/assets/js/static-navigation-e88edd0fc0a1.js" defer></script>
 <script type="module" src="/wp-content/themes/ivra-theme/dist/assets/main-ba9b0b36cc28.js"></script>
+<a class="button ivra-launch" data-ivra-open href="/contacto/">Cuéntenos su caso</a>
+<script type="module" src="/assets/js/ivra-assistant-aa3e09b9a2c2.js"></script>
 </body>
 </html>
