@@ -3,7 +3,9 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "redirects": [
-    { "source": "/areas-practica/", "destination": "/areas-de-practica/", "permanent": true }
+    { "source": "/areas-practica/", "destination": "/areas-de-practica/", "permanent": true },
+    { "source": "/cursos/", "destination": "/equipo/", "permanent": true },
+    { "source": "/oportunidades/", "destination": "/sectores/", "permanent": true }
   ],
   "headers": [
     {

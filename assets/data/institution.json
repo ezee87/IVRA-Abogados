@@ -1,0 +1,50 @@
+{
+  "history": null,
+  "metrics": {
+    "experience": null,
+    "clients": null,
+    "cases": null
+  },
+  "clients": [
+    {
+      "name": "Banco Arvencia",
+      "category": "Sector privado",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/arvencia-web.webp"
+    },
+    {
+      "name": "Grupo Norevia",
+      "category": "Sector privado",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/norevia-web.webp"
+    },
+    {
+      "name": "Valtiera Corporativo",
+      "category": "Sector privado",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/valtiera-web.webp"
+    },
+    {
+      "name": "Nexalvia Technologies",
+      "category": "Sector privado",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/nexalvia-web.webp"
+    },
+    {
+      "name": "Instituto de Infraestructura y Desarrollo Territorial",
+      "category": "Sector público",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/ifdt-web.webp"
+    },
+    {
+      "name": "Agencia de Desarrollo Productivo",
+      "category": "Sector público",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/adp-web.webp"
+    },
+    {
+      "name": "Instituto de Servicios y Gestión Pública",
+      "category": "Sector público",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/idgp-web.webp"
+    },
+    {
+      "name": "Fondo de Inversión y Desarrollo Regional",
+      "category": "Sector público",
+      "logo": "/wp-content/themes/ivra-theme/assets/images/testimonios/fidr-web.webp"
+    }
+  ]
+}

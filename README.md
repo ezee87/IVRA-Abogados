@@ -1,47 +1,66 @@
-# IVRA Abogados
+﻿# IVRA Abogados
 
-Sitio de demostración de un estudio jurídico ficticio.
-El texto y las imágenes se generaron para un proyecto de portfolio.
-Los datos de contacto son ejemplos; no representan canales de atención reales.
+Sitio estático de demostración de un estudio jurídico ficticio. Se conservan los textos, perfiles, imágenes y canales de ejemplo del proyecto personalizado.
 
-## Estructura
+## Desarrollo local
 
-- `index.html`: portada y perfiles del equipo.
-- Carpetas de páginas: firma, áreas, cursos, oportunidades y contacto.
-- `areas-de-practica/`: página principal de las áreas.
-- `areas-practica/`: alias y páginas de especialidad.
-- `wp-content/themes/ivra-theme/`: estilos, interacción, marca e iconos.
-- `wp-content/uploads/2026/10/`: imágenes y variantes optimizadas.
-- `assets/js/`: navegación accesible.
-- `scripts/`: servidor de desarrollo y validación.
-- `vercel.json`: rutas y cabeceras de caché del alojamiento estático.
+Requiere Node.js. No hay dependencias de frontend que instalar.
 
-## Vista local
+```powershell
+node scripts/server.mjs
+```
 
-Se requiere Node.js y PowerShell para ejecutar las herramientas incluidas.
-Desde la raíz, ejecute `node .\scripts\server.mjs`.
-Abra `http://127.0.0.1:4173/` y mantenga el servidor activo.
-No se necesita un proceso de compilación ni instalar dependencias.
+Abrir http://127.0.0.1:4173/. Para otro puerto: `$env:PORT='4176'` antes de iniciar el servidor.
 
-## Validación
+## Edición y build
 
-Ejecute `powershell -ExecutionPolicy Bypass -File .\scripts\validate.ps1`.
-La herramienta revisa residuos, rutas, recursos y datos de los perfiles.
-La inspección visual y las pruebas de interacción se realizan en el navegador.
+- Las páginas HTML siguen siendo archivos estáticos, disponibles sin compilación en desarrollo.
+- `templates/header.html` y `templates/footer.html` son las fuentes compartidas de navegación y pie.
+- `assets/css/editorial-*.css` centraliza tipografía, colores, radios, composición y puntos de quiebre.
+- `assets/js/editorial-navigation-*.js` controla el panel accesible y `editorial-*.js`, las apariciones.
+- El bundle del tema conserva GSAP y los perfiles modales, sin parallax del hero.
 
-## Recursos
+Después de editar, ejecutar:
 
-Los nombres con hash identifican el contenido de CSS, JavaScript e imágenes.
-Al editar un recurso versionado, actualice su hash y todas las referencias.
-Las imágenes conservan datos de procedencia de IA; los derivados la declaran.
-El sitio funciona como archivos estáticos, sin formularios ni servicios propios.
+```powershell
+node scripts/build.mjs
+```
+
+Sincroniza header y footer, incorpora el catálogo institucional validado, comprueba la sintaxis JavaScript, recalcula hashes y referencias, y genera `dist/`. Solo elimina y regenera esa carpeta de salida local. No publica ni ejecuta operaciones de Git.
+
+## Contenido institucional
+
+`assets/data/institution.json` contiene ocho identidades ficticias, cuatro por sector. El Inicio identifica las cifras de experiencia y clientes como ejemplos y muestra las seis áreas de práctica de la demo.
+
+- `history`: texto aprobado o `null`.
+- `metrics.experience`, `metrics.clients`, `metrics.cases`: cifras aprobadas o `null`; el Inicio conserva las tres filas originales en su HTML.
+- `clients`: entradas con `name`, `category` y `logo`, una ruta absoluta local dentro de `/wp-content/`. El build genera categorías y grillas con logotipos en escala de grises.
+
+La dirección y los canales existentes son ficticios; no se incorpora un mapa que los presente como una ubicación real.
+
+## Navegación
+
+`/equipo/` sustituye Cursos y `/sectores/` sustituye Oportunidades. Las rutas antiguas conservan redirecciones 308 en el servidor local y en Vercel, además de páginas de compatibilidad estática. `/areas-practica/` mantiene su alias hacia `/areas-de-practica/`.
+
+## Verificación
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/validate.ps1
+python scripts/visual-check.py http://127.0.0.1:4173
+```
+
+La primera herramienta valida recursos, módulos, perfiles y API. La segunda requiere Python, Playwright y Chrome; recorre 14 páginas en 1920, 1440, 1366, 1024, 768 y 390 px, genera capturas y comprueba geometría, menús, perfiles y asistente. Guarda la evidencia en `validation/`, excluida de Git. El informe de cambios está en `docs/OPTIMIZACION.md`.
+
+La comprobación específica de esta segunda etapa se ejecuta con `python scripts/home-refinement-check.py http://127.0.0.1:4176`. Incluye 1366 × 768 y 1920 × 1080, capturas por sección, altura disponible con navbar, los ocho logotipos, los encuadres del equipo y ambos accesos al mismo asistente. Véase `docs/REFINAMIENTO-INICIO.md`.
 
 ## Asistente de consultas
 
-El asistente clasifica en cuatro pasos y muestra un resumen antes de abrir WhatsApp o correo. No solicita datos personales ni texto libre. Los enlaces funcionan aunque falle el registro opcional.
+Se mantienen las cuatro selecciones, validación, navegación hacia atrás, resumen y apertura voluntaria de WhatsApp o correo. No solicita datos personales ni texto libre. Los enlaces funcionan aunque falle el registro opcional.
 
-Configuración única: `assets/js/ivra-config-91cd04e28d03.js` (número de demostración, correo y endpoint). Listas compartidas por navegador y API: `assets/js/ivra-consultas-data-22212ef6ae34.mjs`. Si edita un recurso, recalcule el hash y sus referencias. Sin JavaScript, el enlace WhatsApp lleva a `/contacto/`, donde se muestra el correo.
+Configuración única: `assets/js/ivra-config-91cd04e28d03.js`. Listas compartidas: `assets/js/ivra-consultas-data-22212ef6ae34.mjs`. El build actualiza sus referencias si cambia un hash. Sin JavaScript, Contacto conserva el enlace de correo.
 
-Para activar el registro, ejecute `supabase/schema.sql` en su proyecto Supabase y configure `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en Vercel. Nunca exponga la clave en el navegador. `.env.example` contiene solo variables vacías; `.gitignore` excluye `.env*`. RLS permanece activado sin políticas públicas.
+Para el registro opcional, ejecutar `supabase/schema.sql` en el proyecto Supabase y configurar `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en Vercel. La clave nunca se expone al navegador. RLS permanece activado sin políticas públicas. El servidor local valida categorías sin guardarlas; producción devuelve 503 si no están configuradas las variables.
 
-El servidor local valida POST `/api/consultas`, devuelve 204 y registra únicamente que recibió una categoría válida, sin guardar datos. En producción, la función devuelve 503 mientras falten variables. Vercel conserva la configuración original de URLs limpias, barras finales y caché; las funciones de `/api/` mantienen sus rutas.
+## Recursos
+
+Las fotografías y sus derivados conservan su procedencia de IA. Las fuentes locales DM Sans e Instrument Serif se distribuyen con sus licencias OFL en `assets/fonts/`. Los recursos versionados conservan nombres basados en su contenido y las cabeceras de caché existentes.

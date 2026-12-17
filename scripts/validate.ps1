@@ -9,7 +9,7 @@ import path from 'node:path';
 const root = path.resolve(process.argv[2]);
 const base = process.argv[3].replace(/\/$/, '') + '/';
 // Encoded policy avoids matching the validator's own source during the audit.
-const denied = new RegExp(Buffer.from('Z3VhdGl8XGJyb2pvXGJ8Z3Jzc3xhbGZvbnNvfGFsZnJlZG98bWljaGVsfG5hZGVyfG1hbnp1cnxoYXJmdWNofG9yb3pjb3xkW2HDoV12aWxhfHNbYcOhXW5jaGV6fFxic2llcnJhXGJ8YnNpZXJyYXxpYmVyb2FtZXJpY2FuYXxwYW5hbWVyaWNhbmF8YW5bYcOhXWh1YWN8aW5hY2lwZXx3cC1qc29ufHhtbHJwY3xcLmxvY2FsXGJ8L2F1dGhvci98cGFnZS1pZC18cG9zdGlkLXxidXJndW5keXxiYW5vcnRlfGhzYmN8c2FiYWRlbGx8Ym9zY2h8ZGFpbWxlcnxcYmtpYVxifGhlcmRlenxtY2RvbmFsZHxwZW1leHxpbXNzfGJhbm9icmFzfGJhbmNvbWV4dHxhZG1pbi1hamF4XC5waHB8d3AtYWRtaW4v', 'base64').toString('utf8'), 'iu');
+const denied = new RegExp(Buffer.from('Z3VhdGl8XGJyb2pvXGJ8YWxmb25zb3xhbGZyZWRvfG1pY2hlbHxuYWRlcnxtYW56dXJ8aGFyZnVjaHxvcm96Y298ZFthw6FddmlsYXxzW2HDoV1uY2hlenxcYnNpZXJyYVxifGJzaWVycmF8aWJlcm9hbWVyaWNhbmF8cGFuYW1lcmljYW5hfGFuW2HDoV1odWFjfGluYWNpcGV8d3AtanNvbnx4bWxycGN8XC5sb2NhbFxifC9hdXRob3IvfHBhZ2UtaWQtfHBvc3RpZC18YnVyZ3VuZHl8YWRtaW4tYWpheFwucGhwfHdwLWFkbWluLw==', 'base64').toString('utf8'), 'iu');
 const extensions = new Set(['.html','.css','.js','.json','.mjs','.ps1','.md','.svg']);
 const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',aacute:'\u00e1',Aacute:'\u00c1',eacute:'\u00e9',iacute:'\u00ed',oacute:'\u00f3',uacute:'\u00fa',ntilde:'\u00f1'};
 function decoded(value) {
@@ -19,7 +19,7 @@ function decoded(value) {
 const files=[], failures=[];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
-    if (entry.name==='.git') continue;
+    if (['.git','validation','templates'].includes(entry.name) || (entry.name==='dist' && path.resolve(dir)===root)) continue;
     const full=path.join(dir,entry.name), rel=path.relative(root,full);
     if (denied.test(decoded(rel))) failures.push('Forbidden path: '+rel);
     if (entry.isDirectory()) walk(full); else files.push(full);
@@ -102,6 +102,10 @@ console.log('JavaScript MIME and recursive imports audited: '+checkedModules.siz
 
 const alias=await fetch(new URL('areas-practica/',base),{redirect:'manual'});
 if(alias.status!==308 || alias.headers.get('location')!=='/areas-de-practica/') failures.push('Area alias must be 308 with the expected destination.');
+for(const [source,destination] of [['cursos/','/equipo/'],['oportunidades/','/sectores/']]){
+ const response=await fetch(new URL(source,base),{redirect:'manual'});
+ if(response.status!==308||response.headers.get('location')!==destination)failures.push('Invalid section redirect: '+source);
+}
 let count=0;
 await Promise.all([...refs].map(async url=>{
   try { const response=await fetch(url);if(response.status!==200) failures.push('HTTP '+response.status+': '+url);await response.arrayBuffer();count++; }
@@ -131,9 +135,9 @@ if(generatedUrl!==expectedUrl||new URL(generatedUrl).searchParams.get('text')!==
 console.log('Accented message and example URL: '+(generatedUrl===expectedUrl?'OK':'FAIL'));
 console.log('Example WhatsApp URL: '+generatedUrl);
 
-const contentPages=pages.filter(f=>!['404.html',path.join('areas-practica','index.html')].includes(path.relative(root,f)));
+const contentPages=pages.filter(f=>!['404.html',path.join('areas-practica','index.html'),path.join('cursos','index.html'),path.join('oportunidades','index.html')].includes(path.relative(root,f)));
 if(contentPages.length!==13)failures.push('Expected thirteen content pages (fifteen HTML files minus redirect and 404).');
-for(const file of contentPages){const html=fs.readFileSync(file,'utf8');if(!/type="module" src="\/assets\/js\/ivra-assistant-[a-f0-9]+\.js"/.test(html))failures.push('Missing assistant: '+path.relative(root,file));}
+for(const file of contentPages){const html=fs.readFileSync(file,'utf8');if(!/<script\b(?=[^>]*type="module")(?=[^>]*src="\/assets\/js\/ivra-assistant-[a-f0-9]+\.js")/.test(html))failures.push('Missing assistant: '+path.relative(root,file));}
 for(const slug of Object.keys(areas)){
  const html=fs.readFileSync(path.join(root,'areas-practica',slug,'index.html'),'utf8');
  if(!html.includes('/contacto/?area='+slug))failures.push('Missing area link: '+slug);

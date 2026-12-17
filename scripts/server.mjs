@@ -13,13 +13,16 @@ createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
   response.status = code => { response.statusCode=code; return response; };
   if (pathname === '/api/consultas' || pathname === '/api/consultas/') { consultas(request,response,true); return; }
-  if (pathname === "/areas-practica/") {
-    response.writeHead(308, { Location: "/areas-de-practica/" });
+  const redirects = { '/areas-practica/': '/areas-de-practica/', '/cursos/': '/equipo/', '/oportunidades/': '/sectores/' };
+  const normalizedPath = pathname.replace(/\/?$/, '/');
+  if (redirects[normalizedPath]) {
+    const query = new URL(request.url, `http://${request.headers.host}`).search;
+    response.writeHead(308, { Location: redirects[normalizedPath] + query });
     response.end();
     return;
   }
   const candidate = normalize(join(root, pathname));
-  if (!candidate.startsWith(root)) {
+  if (candidate !== root && !candidate.startsWith(root + (process.platform === 'win32' ? '\\' : '/'))) {
     response.writeHead(403);
     response.end('Forbidden');
     return;
@@ -32,6 +35,23 @@ createServer((request, response) => {
     file = join(root, '404.html');
     status = 404;
   }
-  response.writeHead(status, { 'Content-Type': types[extname(file).toLowerCase()] || 'application/octet-stream' });
+  const mediaTypes = { '.mp4': 'video/mp4', '.webm': 'video/webm' };
+  const headers = { 'Content-Type': mediaTypes[extname(file).toLowerCase()] || types[extname(file).toLowerCase()] || 'application/octet-stream', 'Accept-Ranges': 'bytes' };
+  const size = statSync(file).size;
+  const range = request.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
+  if (status === 200 && range && (range[1] || range[2])) {
+    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start >= size) {
+      response.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` });
+      response.end();
+      return;
+    }
+    response.writeHead(206, { ...headers, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${size}` });
+    if (request.method === 'HEAD') response.end(); else createReadStream(file, { start, end }).pipe(response);
+    return;
+  }
+  response.writeHead(status, { ...headers, 'Content-Length': size });
+  if (request.method === 'HEAD') { response.end(); return; }
   createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => console.log(`IVRA static demo: http://127.0.0.1:${port}`));
